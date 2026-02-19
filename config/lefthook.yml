@@ -1,0 +1,21 @@
+# SecretScan -- lefthook configuration
+# Installed by: secretscan hooks install
+# Documentation: https://secretscan.pages.dev/docs/hooks
+
+pre-commit:
+  parallel: true
+  commands:
+    secretscan-check:
+      run: |
+        SECRETSCAN_SKILL_DIR="${SECRETSCAN_SKILL_DIR:-$HOME/.openclaw/skills/secretscan}"
+        if [[ -f "$SECRETSCAN_SKILL_DIR/scripts/analyzer.sh" ]]; then
+          source "$SECRETSCAN_SKILL_DIR/scripts/patterns.sh"
+          source "$SECRETSCAN_SKILL_DIR/scripts/analyzer.sh"
+          hook_secretscan_check
+        else
+          echo "[SecretScan] Skill not found at $SECRETSCAN_SKILL_DIR -- skipping scan"
+        fi
+      fail_text: |
+        Secrets detected in staged files!
+        Run 'secretscan scan' to see details.
+        Or 'git commit --no-verify' to skip (NOT recommended).
